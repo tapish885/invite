@@ -309,7 +309,7 @@ body.go #rail{opacity:1;pointer-events:auto}
 #door,#film{--ink:#f6f1e7;--gold:#e3c9a2;--base:#26352d;--door:#26352d;--goldtext:linear-gradient(180deg,#fdf8ee,#e3c9a2 60%,#d9a7a2)}
 #film{background:radial-gradient(circle,#3d5245,#131c17 80%)}#film.bars .bar{height:13vh}
 .leaf{transition-duration:1.2s}.stage{transition-duration:1.8s}
-.fc.line span{animation:read 3.4s ease both;font:italic 400 clamp(1.7rem,7vw,3rem)/1.4 "Cormorant Garamond",serif;text-transform:none}
+.fc.line span{animation:read 6.5s ease both;font:italic 400 clamp(1.7rem,7vw,3rem)/1.4 "Cormorant Garamond",serif;text-transform:none}
 @keyframes read{0%{opacity:0;transform:scale(.96);filter:blur(12px)}16%,84%{opacity:1;filter:none}100%{opacity:0;transform:scale(1.06);filter:blur(10px)}}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #grain{display:block;opacity:.05}
@@ -341,7 +341,7 @@ h2::before,h2::after{display:none}
 @keyframes flarex{0%{translate:0;opacity:0}30%{opacity:.8}100%{translate:240% 0;opacity:0}}
 .fc.line span{font-style:normal;text-transform:uppercase;font-size:clamp(1.2rem,5.4vw,2.6rem);color:var(--fg);text-shadow:0 2px 0 #000,0 0 30px color-mix(in srgb,var(--fg) 55%,transparent)}
 @keyframes read{0%{opacity:0;transform:scale(1.25);letter-spacing:.5em;filter:blur(14px)}18%{opacity:1;filter:none;letter-spacing:.16em}84%{opacity:1}100%{opacity:0;transform:scale(.94);letter-spacing:.12em;filter:blur(8px)}}
-.fc.fin{animation:dolly 4.8s ease-out both}
+.fc.fin{animation:dolly 8s ease-out both}
 @keyframes dolly{from{scale:.9}to{scale:1.08}}
 @media (prefers-reduced-motion:reduce){#film::before,#film::after{display:none}}
 </style>
@@ -361,6 +361,11 @@ h2::before,h2::after{display:none}
 .ev.rv,.ev.rv:nth-child(even){transform:translateY(40px) scale(.94)}
 .ev.rv.show,.ev.rv.show:nth-child(even){transform:none}
 .ev.show:hover{transform:translateY(-6px)}
+</style>
+<style>
+/* nothing unfinished shows while the door is still being built */
+#door:not(:has(.welcome)){background:#210812}
+#door:not(:has(.welcome))>*{visibility:hidden}
 </style>
 </head>
 <body>
@@ -750,11 +755,11 @@ const FILM = (() => {
     const show = (cls, build, dur, next) => {card.className = "fc " + cls; card.textContent = ""; build(card); streak(); tm = setTimeout(next, dur)};
     const end = () => {if(ended) return; ended = true; clearTimeout(tm); f.classList.remove("bars"); f.classList.add("out"); done(); setTimeout(() => f.remove(), 1600)};
     const lines = CONFIG.filmLines || [];
-    const fin = () => show("fin", c => c.append(el("div","fn",G.name), el("div","fa","&"), el("div","fn",B.name), el("div","fd",fmt(CONFIG.date,{day:"numeric",month:"long",year:"numeric"}))), 4800, end);
-    const next = () => {if(ended) return; if(i < lines.length){const t = lines[i++]; show("line", c => c.append(el("span",null,t)), 3400, next)} else {FX.burst(); fin()}};
+    const fin = () => show("fin", c => c.append(el("div","fn",G.name), el("div","fa","&"), el("div","fn",B.name), el("div","fd",fmt(CONFIG.date,{day:"numeric",month:"long",year:"numeric"}))), 4000, end);
+    const next = () => {if(ended) return; if(i < lines.length){const t = lines[i++]; show("line", c => c.append(el("span",null,t)), 3500, next)} else {FX.burst(); fin()}};
     document.body.classList.add("lock"); f.classList.add("on"); requestAnimationFrame(() => f.classList.add("bars"));
     $("fskip").addEventListener("click", e => {e.stopPropagation(); end()});
-    tm = setTimeout(next, 500);
+    tm = setTimeout(next, 1600);
   }};
 })();
 
@@ -772,7 +777,8 @@ function reveal(){
 
 // the door
 const door = $("door");
-if(CONFIG.door === false){door.remove(); FILM.start(reveal)}
+if(CONFIG.door === false){door.remove(); FILM.start(reveal);
+  if(CONFIG.music) addEventListener("pointerdown", e => {if(!e.target.closest("#musicBtn")) aud.play().catch(()=>{})}, {once:true})}
 else{
   document.body.classList.add("lock");
   const m = $("mandala").firstElementChild;
@@ -780,10 +786,12 @@ else{
   const open = () => {
     if(door.classList.contains("open")) return;
     door.classList.add("open");
-    if(CONFIG.music) aud.play().catch(()=>{});
     setTimeout(() => FX.burst(), 500);
-    setTimeout(() => {FILM.start(reveal); door.classList.add("gone")}, 1200);
-    setTimeout(() => door.remove(), 2400);
+    if(CONFIG.music) aud.play().catch(()=>{});
+    
+    FILM.start(reveal);   // opening lines wait behind the sliding door
+    setTimeout(() => door.classList.add("gone"), 1900);
+    setTimeout(() => door.remove(), 3000);
   };
   door.addEventListener("click", open);
   door.addEventListener("keydown", e => {if(e.key === "Enter" || e.key === " "){e.preventDefault(); open()}});
@@ -1060,7 +1068,7 @@ if((+new URLSearchParams(location.search).get("theme") || CONFIG.theme) === 25){
   const sc = el("div"); sc.id = "scene"; $("bg").after(sc);
   for(let i = 0; i < 28; i++){const p = el("i"); p.style.cssText = "left:" + Math.random()*100 + "%;--dx:" + (Math.random()*160-80) + "px;--r:680deg;animation-duration:" + (9+Math.random()*12) + "s;animation-delay:-" + Math.random()*20 + "s"; sc.append(p)}
   const d = $("door");
-  if(d){const w = el("div","welcome"); w.innerHTML = "<small>A royal celebration of love</small><i style='display:block;font-style:normal;font-size:3rem;margin:12px 0 0'>❋</i><b>शुभ विवाह</b><em>With the blessings of Bhagwan Mahavir</em>"; d.append(w); d.querySelector(".dtip").textContent = "Enter the celebration ✦"}
+  if(d){const w = el("div","welcome"); w.innerHTML = "<small>A royal celebration of love</small><i style='display:block;font-style:normal;font-size:3rem;margin:12px 0 0'>❋</i><b>शुभ विवाह</b><em>With the blessings of Bhagwan Mahavir</em>"; d.append(w); d.querySelector(".dtip").textContent = "Click to enter the celebration ✦"}
 }
 </script>
 <style>
@@ -1095,6 +1103,9 @@ if((+new URLSearchParams(location.search).get("theme") || CONFIG.theme) === 25){
 .moment .pic{width:min(76%,300px)!important;aspect-ratio:4/5;border-radius:6px!important;border:8px solid #fff8ea!important;box-shadow:0 0 0 1px var(--gold),0 24px 50px rgba(0,0,0,.45)!important;transform:rotate(-3deg);overflow:hidden}
 .moment.alt .pic{transform:rotate(3deg);}
 .moment .pic img{border-radius:inherit}
+.duo{display:flex;justify-content:center;gap:14px;width:min(100%,520px)}
+.moment .duo .pic{width:calc(50% - 7px)!important;transform:rotate(-3deg)}
+.moment .duo .pic+.pic{transform:rotate(3deg)}
 .moment p{flex:1 1 220px;max-width:300px;margin:0;font:italic 400 clamp(1.5rem,6vw,2.1rem)/1.35 "Cormorant Garamond",serif;color:var(--gold)}
 </style>
 <script>
@@ -1105,10 +1116,30 @@ if((+new URLSearchParams(location.search).get("theme") || CONFIG.theme) === 25){
     let t = document.querySelector(spots[i][0]); if(!t) return; t = t.closest("section");
     if(t.previousElementSibling && t.previousElementSibling.classList.contains("stop")) t = t.previousElementSibling;
     const m = el("div","moment rv" + (i ? " alt" : "")); p.onpointermove = p.onpointerleave = null; p.style.transform = "";
-    m.append(p, el("p",null,spots[i][1])); t.before(m);
+    let photo = p;
+    if(i === 1 && pics[2]){const x = pics[2]; x.onpointermove = x.onpointerleave = null; x.style.transform = ""; photo = el("div","duo"); photo.append(p, x)}
+    m.append(photo, el("p",null,spots[i][1])); t.before(m);
   });
   if(old && !old.querySelector(".pic")) old.remove();
 }
 </script>
+<style>
+/* readable opening text: no blur or zoom, solid almost at once */
+.fc.line span{animation:clear 6.5s linear both!important;filter:none!important;letter-spacing:.08em;text-shadow:0 2px 6px rgba(0,0,0,.8)!important}
+@keyframes clear{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
+.fc.fin{animation:none!important}
+.fc.fin>*{filter:none!important;animation:show 1.3s ease both!important}
+@keyframes show{from{opacity:0}to{opacity:1}}
+#sk{display:none}
+.fc.line span{color:color-mix(in srgb,var(--fg) 60%,var(--ink))!important;font-weight:600!important}
+#film .fm{opacity:.05}
+#film::before{opacity:.15}
+/* sliding door */
+#door .leaf{transition:transform 1.8s cubic-bezier(.65,0,.25,1)!important}
+#door.open{background:transparent!important}
+#door.open .leaf.l{transform:translateX(-101%)!important}
+#door.open .leaf.r{transform:translateX(101%)!important}
+#door.open .welcome,#door.open .dtip{opacity:0!important;transition:opacity .4s}
+</style>
 </body>
 </html>

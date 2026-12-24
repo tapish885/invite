@@ -363,9 +363,9 @@ h2::before,h2::after{display:none}
 .ev.show:hover{transform:translateY(-6px)}
 </style>
 <style>
-/* nothing unfinished shows while the door is still being built */
+/* nothing unfinished shows while the door is still being built 
 #door:not(:has(.welcome)){background:#210812}
-#door:not(:has(.welcome))>*{visibility:hidden}
+#door:not(:has(.welcome))>*{visibility:hidden}*/
 </style>
 </head>
 <body>
@@ -756,7 +756,7 @@ const FILM = (() => {
     const end = () => {if(ended) return; ended = true; clearTimeout(tm); f.classList.remove("bars"); f.classList.add("out"); done(); setTimeout(() => f.remove(), 1600)};
     const lines = CONFIG.filmLines || [];
     const fin = () => show("fin", c => c.append(el("div","fn",G.name), el("div","fa","&"), el("div","fn",B.name), el("div","fd",fmt(CONFIG.date,{day:"numeric",month:"long",year:"numeric"}))), 4000, end);
-    const next = () => {if(ended) return; if(i < lines.length){const t = lines[i++]; show("line", c => c.append(el("span",null,t)), 3500, next)} else {FX.burst(); fin()}};
+    const next = () => {if(ended) return; if(i < lines.length){const t = lines[i++]; show("line", c => c.append(el("span",null,t)), 2500, next)} else {FX.burst(); fin()}};
     document.body.classList.add("lock"); f.classList.add("on"); requestAnimationFrame(() => f.classList.add("bars"));
     $("fskip").addEventListener("click", e => {e.stopPropagation(); end()});
     tm = setTimeout(next, 1600);
